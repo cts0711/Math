@@ -1,0 +1,3411 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧決策計算器史詩升級版-v2</title>
+  <style>
+    /* ==========================================================================
+       1. 全域變數與基礎重置 (100% 原生 CSS，零外部依賴)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(37, 99, 235, 0.18);
+      --header-height: 76px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. 頂部導覽列與情境範本按鈕 (優化不換行對齊)
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 11px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 1080px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (min-width: 1200px) {
+      .header-right {
+        flex-wrap: nowrap;
+      }
+    }
+
+    .preset-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .preset-btn {
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-guide-toggle {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-guide-toggle:hover {
+      background: #dbeafe;
+    }
+
+    /* ==========================================================================
+       3. 提示橫幅與新手引導卡
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 12px;
+      }
+    }
+
+    .toast-banner {
+      margin-top: 12px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toast-banner.success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065f46;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .toast-close:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    /* 新手說明卡片 */
+    .guide-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .guide-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .guide-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .guide-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.77rem;
+      color: var(--text-body);
+    }
+
+    .guide-step strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      font-size: 0.8rem;
+    }
+
+    .guide-tips-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--primary-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.74rem;
+      color: #1e40af;
+    }
+
+    /* ==========================================================================
+       4. 主畫面三區佈局：區域 1 (Main 獨立捲動) | 區域 2 (Side 獨立捲動) / 區域 3 (Footer)
+       ========================================================================== */
+    .workspace-shell {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pane-scroll-hint {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .workspace-shell {
+        grid-template-columns: 7fr 5fr;
+        gap: 0;
+        align-items: stretch;
+        background: rgba(255, 255, 255, 0.35);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* 區域 1：左側 Main 輸入區 — 單獨透過滾輪捲動，不牽動外層頁面 */
+      .main-pane {
+        height: calc(100vh - 118px);
+        min-height: 540px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 18px 18px 24px 18px;
+        border-right: 1px solid var(--border-color);
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+
+      /* 區域 2：右側 Side 建議區 — 獨立捲動工作面板 */
+      .side-pane {
+        height: calc(100vh - 118px);
+        min-height: 540px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 18px 18px 24px 18px;
+        background: rgba(248, 250, 252, 0.72);
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+
+      .main-pane::-webkit-scrollbar,
+      .side-pane::-webkit-scrollbar {
+        width: 7px;
+      }
+
+      .main-pane::-webkit-scrollbar-track,
+      .side-pane::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .main-pane::-webkit-scrollbar-thumb,
+      .side-pane::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+
+      .main-pane::-webkit-scrollbar-thumb:hover,
+      .side-pane::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      .pane-scroll-hint {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding: 0 4px;
+        font-size: 0.73rem;
+        color: var(--text-muted);
+      }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 步驟 1：目標方向選擇與設定
+       ========================================================================== */
+    .goal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .goal-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .goal-btn {
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-body);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 0.15s ease;
+    }
+
+    .goal-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .goal-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+    }
+
+    .goal-emoji {
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .goal-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .goal-sub {
+      font-size: 0.71rem;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .settings-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (min-width: 560px) {
+      .settings-row {
+        grid-template-columns: 1fr 1.25fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 5px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-ctrl:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .input-ctrl.input-error {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .input-num {
+      text-align: right;
+      font-weight: 800;
+    }
+
+    .input-center {
+      text-align: center;
+    }
+
+    .checkbox-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .checkbox-box:hover {
+      background: #f1f5f9;
+    }
+
+    .checkbox-box input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-title {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .checkbox-sub {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. 按鈕與動態列表卡片 (步驟 2 資源 & 步驟 3 方案)
+       ========================================================================== */
+    .btn-add {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-hover);
+    }
+
+    .btn-primary-sm {
+      background: var(--primary);
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-add:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mini-legend {
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .mini-legend strong {
+      color: var(--text-body);
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .item-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      transition: border-color 0.15s;
+    }
+
+    .item-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .resource-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .resource-row {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+      .res-name-col {
+        flex: 1;
+      }
+      .res-type-col {
+        width: 132px;
+      }
+      .res-limit-col {
+        width: 102px;
+      }
+      .res-unit-col {
+        width: 76px;
+      }
+    }
+
+    .res-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .inline-error-msg {
+      margin-top: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .option-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .option-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .option-top-grid {
+        grid-template-columns: 2fr 0.85fr 1.65fr auto;
+        align-items: flex-end;
+      }
+    }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 560px) {
+      .usage-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .usage-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .usage-question {
+      font-size: 0.75rem;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+
+    .usage-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .usage-unit-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .bounds-bar {
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bounds-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bounds-toggle input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    .bounds-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-body);
+    }
+
+    .bound-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .bound-mini-input {
+      width: 62px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    .bound-mini-input::placeholder {
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .btn-calculate {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-calculate:hover {
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-calculate:active {
+      transform: scale(0.99);
+    }
+
+    /* ==========================================================================
+       7. 右側白話結果面板、A/B 釘選比較、What-If 滑桿與 2D 視覺圖
+       ========================================================================== */
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .result-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mode-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-tool-sm {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-tool-sm:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-tool-sm.active-pill {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: var(--purple-border);
+    }
+
+    .btn-tool-sm.compact-on {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .infeasible-box {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #7f1d1d;
+    }
+
+    .infeasible-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .infeasible-text {
+      font-size: 0.79rem;
+      line-height: 1.6;
+      color: #991b1b;
+    }
+
+    .warning-note {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .info-hint-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #1e3a8a;
+      font-size: 0.76rem;
+      line-height: 1.55;
+    }
+
+    .hero-summary {
+      border-radius: var(--radius-md);
+      padding: 18px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #059669, #0f766e);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+    }
+
+    .hero-summary.min-mode {
+      background: linear-gradient(135deg, #2563eb, #3730a3);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .hero-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .hero-number-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hero-number {
+      font-size: 2.05rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .hero-unit {
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .hero-sentence {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    /* A / B 釘選比較卡片 */
+    .compare-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-border);
+      font-size: 0.77rem;
+    }
+
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .compare-title {
+      font-weight: 800;
+      color: #5b21b6;
+    }
+
+    .compare-delta-row {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .delta-good { color: var(--emerald); }
+    .delta-bad { color: var(--danger); }
+    .delta-neutral { color: var(--text-muted); }
+
+    .compare-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .compare-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--purple-border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.71rem;
+      color: var(--text-body);
+    }
+
+    .sub-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 18px;
+      margin-bottom: 9px;
+    }
+
+    .sub-heading {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .alloc-card {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      margin-bottom: 9px;
+    }
+
+    .alloc-card.chosen {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .alloc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 7px;
+    }
+
+    .alloc-qty {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .alloc-card:not(.chosen) .alloc-qty {
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.muted { background: #cbd5e1; }
+    .progress-fill.emerald { background: var(--emerald); }
+    .progress-fill.danger { background: var(--danger); }
+
+    /* What-If 模擬提示列與資源滑桿 */
+    .whatif-bar {
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .whatif-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini-reset {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--amber-border);
+      background: #ffffff;
+      color: #92400e;
+      cursor: pointer;
+    }
+
+    .btn-mini-reset:hover {
+      background: #fef3c7;
+    }
+
+    .res-status-card {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      margin-bottom: 10px;
+    }
+
+    .res-status-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.79rem;
+      margin-bottom: 5px;
+    }
+
+    .res-status-detail {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .whatif-slider-wrap {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .whatif-slider-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .whatif-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .whatif-slider-val {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 58px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .badge-bottleneck {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-size: 0.69rem;
+      font-weight: 800;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      font-size: 0.69rem;
+      font-weight: 700;
+    }
+
+    /* 2D 可行解視覺圖 */
+    .viz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .viz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .viz-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .viz-svg-wrap {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .viz-caption {
+      margin-top: 8px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .viz-legend {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.71rem;
+      color: var(--text-body);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .viz-disabled-note {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       8. 區域 3：底部折疊學術檢視區 (預設關閉，供老師檢視)
+       ========================================================================== */
+    .academic-footer {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .academic-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .academic-toggle-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .academic-toggle-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .academic-toggle-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-body);
+    }
+
+    .academic-toggle-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .academic-body {
+      padding: 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .academic-note {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #1e3a8a;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+    }
+
+    .math-console {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .or-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    .or-table th {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .or-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .status-binding {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .status-nonbinding {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列：品牌標題 + 六大情境範本（不換行緊湊排列）+ 使用教學按鈕 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">🧭</div>
+        <div>
+          <h1 class="brand-title">決策計算器史詩升級版-v2</h1>
+          <p class="brand-subtitle">白話資源分配與作業研究（LP / MIP）最佳化工具</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="preset-label">套用情境：</span>
+        <button type="button" onclick="applyPreset('airline')" id="btn-preset-airline" class="preset-btn">✈️ 航空調度</button>
+        <button type="button" onclick="applyPreset('event')" id="btn-preset-event" class="preset-btn">🎉 活動預算</button>
+        <button type="button" onclick="applyPreset('study')" id="btn-preset-study" class="preset-btn">📚 時間規劃</button>
+        <button type="button" onclick="applyPreset('bento')" id="btn-preset-bento" class="preset-btn">🍱 餐飲備料</button>
+        <button type="button" onclick="applyPreset('diet')" id="btn-preset-diet" class="preset-btn">🥗 最低配餐</button>
+        <button type="button" onclick="applyPreset('custom')" id="btn-preset-custom" class="preset-btn">✨ 空白自訂</button>
+        <button type="button" onclick="toggleBeginnerGuide()" id="btnGuideToggle" class="btn-guide-toggle">📖 使用說明</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 友善提示訊息橫幅 -->
+  <div class="container">
+    <div id="toastBanner" class="toast-banner hidden">
+      <span id="toastMessage">提示訊息</span>
+      <button type="button" onclick="hideToast()" class="toast-close">✕</button>
+    </div>
+
+    <!-- 新手 30 秒上手指南（可展開/收合） -->
+    <section id="beginnerGuideCard" class="guide-card hidden">
+      <div class="guide-header">
+        <span class="guide-title">📖 30 秒看懂怎麼用（完全不需要懂數學！）</span>
+        <button type="button" onclick="toggleBeginnerGuide()" class="toast-close" title="收合說明">✕</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-step">
+          <strong>步驟 1：選目標方向</strong>
+          決定這次要「賺最多 / 效益最高」還是「花最少 / 壓低成本」，並勾選方案數量是否必須為整數（例如班次、份數不可切半）。
+        </div>
+        <div class="guide-step">
+          <strong>步驟 2：填手邊限制或門檻</strong>
+          列出預算、時間或業績門檻：選「最多可用 (≤)」代表上限；選「至少達到 (≥)」代表最低要求；選「剛好等於 (=)」代表必須精準排滿。
+        </div>
+        <div class="guide-step">
+          <strong>步驟 3：填各方案的效益與消耗</strong>
+          填入每個方案做 1 個能賺多少（或花多少）、會用掉多少資源，右側就會即時算出最佳配置！
+        </div>
+      </div>
+      <div class="guide-tips-row">
+        <span>🎚️ <strong>敏感度試算</strong>：在右側拖曳資源滑桿，可即時看最佳方案怎麼變。</span>
+        <span>📌 <strong>A/B 釘選比較</strong>：先按「釘選為基準」再去改條件，直接看前後增減幅度。</span>
+        <span>📐 <strong>2D 視覺圖</strong>：剛好 2 個方案時，右側會自動畫出所有合法組合與最佳點。</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- 主工作區：桌機版 1 (Main 左側獨立捲動) | 2 (Side 右側獨立捲動) -->
+  <div class="container">
+    <main class="workspace-shell">
+
+      <!-- ==================== 區域 1：左側 Main 輸入表單 ==================== -->
+      <div class="main-pane" id="mainPane">
+        <div class="left-column">
+
+          <!-- 步驟 1：決定目標方向 -->
+          <section class="card">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">1</span>
+                <div>
+                  <h2 class="section-title">決定目標方向</h2>
+                  <p class="section-desc">選擇這次決策要追求最高總回報，或壓低總成本支出</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="goal-grid">
+              <button type="button" onclick="setOptType('max')" id="btn-opt-max" class="goal-btn">
+                <span class="goal-emoji">📈</span>
+                <div>
+                  <div class="goal-title">賺最多錢 (獲得最高總效益)</div>
+                  <div class="goal-sub">在資源上限內追求最大總回報</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="setOptType('min')" id="btn-opt-min" class="goal-btn">
+                <span class="goal-emoji">📉</span>
+                <div>
+                  <div class="goal-title">花最少錢 (壓低總花費成本)</div>
+                  <div class="goal-sub">在滿足基本門檻下節省總支出</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <label for="targetUnit" class="field-label" id="unitPromptLabel">效益的衡量單位是什麼？</label>
+                <input type="text" id="targetUnit" value="萬元" placeholder="例如：元、萬元、分、$"
+                  onchange="handleGlobalInputChange()" class="input-ctrl">
+              </div>
+
+              <div>
+                <label class="checkbox-box">
+                  <input type="checkbox" id="integerOnly" checked onchange="handleGlobalInputChange()">
+                  <div>
+                    <div class="checkbox-title">數量必須是整數</div>
+                    <div class="checkbox-sub">班次、份數等須為完整個數；取消可算小數比例與影子價格</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 步驟 2：手邊有哪些資源限制或門檻？ -->
+          <section class="card">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">2</span>
+                <div>
+                  <h2 class="section-title">手邊有哪些資源限制或門檻？</h2>
+                  <p class="section-desc">設定可用上限、最低達標門檻，或必須剛好符合的條件</p>
+                </div>
+              </div>
+              <button type="button" onclick="addResource()" class="btn-add btn-emerald">
+                + 新增一項條件
+              </button>
+            </div>
+
+            <div class="mini-legend">
+              💡 <strong>限制方式說明：</strong>
+              <strong>最多可用 (≤)</strong> 適合預算／工時上限；
+              <strong>至少達到 (≥)</strong> 適合最低營養／業績門檻；
+              <strong>剛好等於 (=)</strong> 適合剛好排滿總班次或總比例 100%。
+            </div>
+
+            <div id="resourcesContainer" class="stack-list"></div>
+          </section>
+
+          <!-- 步驟 3：有哪些方案可以選擇？ -->
+          <section class="card">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">3</span>
+                <div>
+                  <h2 class="section-title">有哪些方案可以選擇？</h2>
+                  <p class="section-desc">填入每個方案的單位回報／成本，以及對應的條件消耗量（2 個方案時自動繪製 2D 圖）</p>
+                </div>
+              </div>
+              <button type="button" onclick="addOption()" id="btnAddOption" class="btn-add btn-primary-sm">
+                + 新增方案
+              </button>
+            </div>
+
+            <div id="optionsContainer" class="stack-list"></div>
+          </section>
+
+          <!-- 主計算按鈕 -->
+          <button type="button" onclick="runCalculation()" class="btn-calculate">
+            ✨ 幫我計算最佳分配方案
+          </button>
+
+        </div>
+      </div>
+
+      <!-- ==================== 區域 2：右側 Side 建議與互動分析 ==================== -->
+      <aside class="side-pane" id="sidePane">
+        <div class="right-column">
+
+          <!-- 結果主卡片 -->
+          <section class="card">
+            <div class="result-header">
+              <h2 class="result-title">💡 最佳分配建議</h2>
+              <div class="result-header-actions">
+                <button type="button" id="btnPinBaseline" onclick="pinCurrentAsBaseline()" class="btn-tool-sm" title="鎖定目前結果作為對照基準，修改條件即可比較差異">
+                  📌 釘選基準
+                </button>
+                <button type="button" id="btnToggleCompact" onclick="toggleCompactDisplay()" class="btn-tool-sm compact-on" title="切換大數字是否自動縮寫為 k / M / B">
+                  k/M/B: 開
+                </button>
+                <button type="button" id="btnCopySummary" onclick="copyPlainSummary()" class="btn-tool-sm">
+                  📋 複製摘要
+                </button>
+                <span id="modeIndicator" class="mode-pill">整數模式</span>
+              </div>
+            </div>
+
+            <!-- 異常狀態提示卡（區分無可行解 / 無界解 / 搜尋超時） -->
+            <div id="infeasibleCard" class="infeasible-box hidden">
+              <div id="errorTitle" class="infeasible-title">⚠️ 找不到同時符合所有條件的方案</div>
+              <p id="errorDesc" class="infeasible-text"></p>
+            </div>
+
+            <!-- 可行解白話卡片 -->
+            <div id="feasibleCard">
+              <div id="searchLimitNotice" class="warning-note hidden">
+                ⚠️ 題目規模較大已達搜尋節點上限，以下為目前找到的最佳可行方案（不保證為全域最優解）。
+              </div>
+
+              <div id="summaryHeroCard" class="hero-summary">
+                <div id="resultHeadlineLabel" class="hero-label">預估最高總效益</div>
+                <div class="hero-number-row">
+                  <span id="resultTotalValue" class="hero-number">0</span>
+                  <span id="resultTotalUnit" class="hero-unit">萬元</span>
+                </div>
+                <p id="resultPlainSentence" class="hero-sentence"></p>
+              </div>
+
+              <!-- 花最少錢但沒有設門檻時的貼心引導提示 -->
+              <div id="minZeroHint" class="info-hint-box hidden">
+                💡 <strong>為什麼建議全部選 0？</strong><br>
+                您目前選擇「花最少錢」，但步驟 2 沒有設定「至少達到 (≥)」或「剛好等於 (=)」的條件，且方案也沒有設定「最少選」數量。在沒有基本需求的情況下，「什麼都不做、花費 0」就是成本最低的解！您可以試著把步驟 2 的限制方式改為「至少達到 (≥)」，或點擊上方「🥗 最低配餐」查看範例。
+              </div>
+
+              <!-- 方案 A / B 釘選對照卡片 -->
+              <div id="compareCard" class="compare-card hidden">
+                <div class="compare-top">
+                  <span class="compare-title">⚖️ 與釘選基準方案對照 (A / B 比較)</span>
+                  <button type="button" onclick="clearPinnedBaseline()" class="btn-mini-reset">✕ 取消對照</button>
+                </div>
+                <div id="compareDeltaRow" class="compare-delta-row"></div>
+                <div id="comparePills" class="compare-pills"></div>
+              </div>
+
+              <div class="sub-heading-row">
+                <h3 class="sub-heading">📋 各方案建議執行數量</h3>
+              </div>
+              <div id="optionResultsList"></div>
+
+            </div>
+
+            <div class="sub-heading-row">
+              <h3 class="sub-heading">🔋 各項資源／門檻狀況（滑桿可即時 What-If 試算）</h3>
+            </div>
+
+            <!-- What-If 敏感度試算狀態列（獨立於可行解區塊，拖曳到無解時仍可一鍵還原） -->
+            <div id="whatIfBar" class="whatif-bar hidden">
+              <span>🎚️ 正在試算資源變動影響</span>
+              <div class="whatif-actions">
+                <button type="button" onclick="commitWhatIf()" class="btn-mini-reset">✓ 保留試算</button>
+                <button type="button" onclick="resetWhatIf()" class="btn-mini-reset">↺ 還原原值</button>
+              </div>
+            </div>
+
+            <div id="resourceResultsList"></div>
+          </section>
+
+          <!-- 2D 可行解區域視覺圖（僅在方案剛好為 2 個時顯示完整圖表） -->
+          <section id="viz2dCard" class="viz-card hidden">
+            <div class="viz-header">
+              <h3 class="viz-title">📐 二維可行解區域圖 (2D Visual)</h3>
+              <span class="mode-pill" id="vizModeTag">可行解幾何視覺化</span>
+            </div>
+            <div id="vizSvgContainer" class="viz-svg-wrap"></div>
+            <div class="viz-legend" id="vizLegend"></div>
+            <p class="viz-caption" id="vizCaption"></p>
+          </section>
+
+          <div id="viz2dDisabledNote" class="viz-disabled-note hidden">
+            📐 <strong>二維可行解圖提示：</strong>當步驟 3 剛好為 <strong>2 個方案</strong> 時，這裡會自動繪製 XY 平面可行解區域、限制線與最佳解頂點（目前有 <span id="vizOptCount">3</span> 個方案）。
+          </div>
+
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- 捲動操作小提示（桌機版顯示） -->
+    <div class="pane-scroll-hint">
+      <span>🖱️ 滑鼠在上方左右區域內可「單獨滾輪捲動」輸入與結果面板</span>
+      <span>↕️ 移至頁面左右兩側空白處捲動，可向下展開底部的數學模型與敏感度分析</span>
+    </div>
+  </div>
+
+  <!-- ==================== 區域 3：底部折疊學術檢視區 ==================== -->
+  <footer class="container academic-footer">
+    <div class="academic-box">
+      <button type="button" onclick="toggleAcademicDrawer()" class="academic-toggle-btn">
+        <span class="academic-toggle-title">🎓 檢視背後數學模型與作業研究分析（供老師與學術檢視）</span>
+        <span id="drawerToggleLabel" class="academic-toggle-pill">展開檢視 ▼</span>
+      </button>
+
+      <div id="academicDrawerBody" class="academic-body hidden">
+        <div class="academic-note">
+          此區塊將上方的白話條件自動轉換為標準<strong>線性規劃 / 整數規劃（LP / MIP）</strong>數學模型，供課程驗收與敏感度分析檢視。取消勾選「數量必須是整數」切換至連續 LP 模式時，表格會顯示各限制式的<strong>影子價格（Shadow Price）</strong>（即右側上限每增加 1 單位對最佳目標值的邊際貢獻）。
+        </div>
+
+        <div>
+          <h4 class="field-label">1. 標準數學規劃模型 (Mathematical Formulation)</h4>
+          <div id="academicMathOutput" class="math-console"></div>
+        </div>
+
+        <div>
+          <h4 class="field-label">2. 限制式鬆弛量、瓶頸與敏感度分析 (LHS / RHS / Slack / Shadow Price)</h4>
+          <div class="table-wrap">
+            <table class="or-table">
+              <thead>
+                <tr>
+                  <th>限制式名稱</th>
+                  <th class="text-right">左側實際值 (LHS)</th>
+                  <th class="text-center">符號</th>
+                  <th class="text-right">右側上限/門檻 (RHS)</th>
+                  <th class="text-right">鬆弛/剩餘量 (Slack)</th>
+                  <th class="text-right">影子價格 (Shadow Price)</th>
+                  <th class="text-center">狀態 (Status)</th>
+                </tr>
+              </thead>
+              <tbody id="academicTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. 資料模型、狀態變數與六大情境範本
+     * ==========================================================================
+     */
+    const STORAGE_KEY = 'smart_decision_calculator_state_v3';
+
+    let currentOptType = 'max';
+    let activePresetKey = 'airline';
+    let resources = [];
+    let options = [];
+    let isAcademicOpen = false;
+    let isGuideOpen = false;
+    let useCompactNumbers = true;   // 是否啟用 K / M / B 大數字自動縮寫
+    let lastPlainSummaryText = '';  // 供「複製摘要」按鈕使用
+    let lastSolution = null;        // 儲存最新一次求解結果供釘選基準使用
+    let pinnedBaseline = null;      // A/B 釘選比較基準快照
+    let whatIfSnapshot = null;      // What-If 滑桿拖曳前的資源數值快照
+
+    const SCENARIO_PRESETS = {
+      airline: {
+        optType: 'max',
+        targetUnit: '萬元',
+        integerOnly: true,
+        resources: [
+          { name: '機師工時', type: '<=', limit: 120, unit: '小時' },
+          { name: '營運預算', type: '<=', limit: 300, unit: '萬元' }
+        ],
+        options: [
+          { name: '737 MAX 8', unit: '班次', reward: 15, resourceUsage: [2, 5], hasBounds: true, minQty: 0, maxQty: 15 },
+          { name: '787-9', unit: '班次', reward: 40, resourceUsage: [8, 15], hasBounds: true, minQty: 0, maxQty: 8 },
+          { name: '777-300ER', unit: '班次', reward: 60, resourceUsage: [12, 25], hasBounds: true, minQty: 0, maxQty: 5 }
+        ]
+      },
+      event: {
+        optType: 'max',
+        targetUnit: '千人觸及',
+        integerOnly: true,
+        resources: [
+          { name: '總行銷預算', type: '<=', limit: 60, unit: '萬元' },
+          { name: '企劃人力工時', type: '<=', limit: 90, unit: '小時' }
+        ],
+        options: [
+          { name: '社群廣告', unit: '檔期', reward: 22, resourceUsage: [4, 5], hasBounds: true, minQty: 1, maxQty: 10 },
+          { name: '網紅合作', unit: '位', reward: 65, resourceUsage: [15, 20], hasBounds: true, minQty: 0, maxQty: 3 },
+          { name: '線下快閃', unit: '場', reward: 45, resourceUsage: [12, 25], hasBounds: false, minQty: 0, maxQty: null }
+        ]
+      },
+      study: {
+        optType: 'max',
+        targetUnit: '成長積分',
+        integerOnly: true,
+        resources: [
+          { name: '每週可用時間', type: '<=', limit: 25, unit: '小時' },
+          { name: '精神體力值', type: '<=', limit: 75, unit: '點' }
+        ],
+        options: [
+          { name: '專業科目複習', unit: '小時', reward: 4, resourceUsage: [1, 3], hasBounds: true, minQty: 4, maxQty: 12 },
+          { name: '程式專案實作', unit: '小時', reward: 5, resourceUsage: [1, 4], hasBounds: true, minQty: 2, maxQty: 10 },
+          { name: '兼職打工', unit: '小時', reward: 2, resourceUsage: [1, 2], hasBounds: false, minQty: 0, maxQty: null }
+        ]
+      },
+      bento: {
+        optType: 'max',
+        targetUnit: '元',
+        integerOnly: true,
+        resources: [
+          { name: '廚房備料工時', type: '<=', limit: 18, unit: '小時' },
+          { name: '食材採購預算', type: '<=', limit: 6000, unit: '元' },
+          { name: '冷藏櫃空間', type: '<=', limit: 100, unit: '格' }
+        ],
+        options: [
+          { name: '招牌雞腿便當', unit: '份', reward: 65, resourceUsage: [0.2, 55, 1], hasBounds: true, minQty: 10, maxQty: 60 },
+          { name: '健康舒肥餐盒', unit: '份', reward: 85, resourceUsage: [0.25, 70, 1], hasBounds: true, minQty: 5, maxQty: 50 },
+          { name: '手作甜點組合', unit: '組', reward: 50, resourceUsage: [0.15, 35, 1.5], hasBounds: false, minQty: 0, maxQty: null }
+        ]
+      },
+      diet: {
+        optType: 'min',
+        targetUnit: '元',
+        integerOnly: true,
+        resources: [
+          { name: '每日蛋白質需求', type: '>=', limit: 60, unit: '克' },
+          { name: '每日膳食纖維需求', type: '>=', limit: 20, unit: '克' },
+          { name: '每日熱量上限', type: '<=', limit: 1800, unit: '大卡' }
+        ],
+        options: [
+          { name: '雞胸肉餐', unit: '份', reward: 85, resourceUsage: [30, 2, 320], hasBounds: true, minQty: 0, maxQty: 4 },
+          { name: '毛豆豆腐沙拉', unit: '份', reward: 60, resourceUsage: [15, 8, 260], hasBounds: true, minQty: 0, maxQty: 4 },
+          { name: '燕麥高纖飲', unit: '瓶', reward: 40, resourceUsage: [8, 7, 220], hasBounds: true, minQty: 0, maxQty: 4 }
+        ]
+      },
+      custom: {
+        optType: 'max',
+        targetUnit: '元',
+        integerOnly: true,
+        resources: [
+          { name: '總預算', type: '<=', limit: 100, unit: '元' },
+          { name: '可用時間', type: '<=', limit: 20, unit: '小時' }
+        ],
+        options: [
+          { name: '方案 A', unit: '個', reward: 30, resourceUsage: [15, 2], hasBounds: false, minQty: 0, maxQty: null },
+          { name: '方案 B', unit: '個', reward: 50, resourceUsage: [25, 4], hasBounds: false, minQty: 0, maxQty: null }
+        ]
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 2. 初始化、LocalStorage 狀態讀寫與介面切換
+     * ==========================================================================
+     */
+    window.onload = function() {
+      if (!loadStateFromStorage()) {
+        // 首次使用預設展開新手說明，並載入 2 個方案的空白自訂或航空調度
+        isGuideOpen = true;
+        syncGuideUI();
+        applyPreset('custom');
+      }
+    };
+
+    function saveStateToStorage() {
+      try {
+        const state = {
+          activePresetKey,
+          currentOptType,
+          targetUnit: document.getElementById('targetUnit').value,
+          integerOnly: document.getElementById('integerOnly').checked,
+          useCompactNumbers,
+          isGuideOpen,
+          resources,
+          options
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 靜默忽略
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const state = JSON.parse(raw);
+        if (!Array.isArray(state.resources) || !Array.isArray(state.options)) return false;
+
+        activePresetKey = state.activePresetKey || 'custom';
+        useCompactNumbers = state.useCompactNumbers !== undefined ? Boolean(state.useCompactNumbers) : true;
+        isGuideOpen = Boolean(state.isGuideOpen);
+        document.getElementById('targetUnit').value = state.targetUnit || '元';
+        document.getElementById('integerOnly').checked = Boolean(state.integerOnly);
+        resources = state.resources.map(r => ({ type: '<=', ...r }));
+        options = state.options;
+
+        syncCompactBtnUI();
+        syncGuideUI();
+        updatePresetActiveUI(activePresetKey);
+        setOptType(state.currentOptType || 'max', false);
+        renderAllForms();
+        runCalculation(true);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updatePresetActiveUI(key) {
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`btn-preset-${key}`);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function applyPreset(key) {
+      const preset = SCENARIO_PRESETS[key];
+      if (!preset) return;
+
+      activePresetKey = key;
+      pinnedBaseline = null;
+      whatIfSnapshot = null;
+      document.getElementById('whatIfBar').classList.add('hidden');
+      updatePresetActiveUI(key);
+      syncPinBtnUI();
+
+      document.getElementById('targetUnit').value = preset.targetUnit;
+      document.getElementById('integerOnly').checked = preset.integerOnly;
+      resources = JSON.parse(JSON.stringify(preset.resources));
+      options = JSON.parse(JSON.stringify(preset.options));
+
+      setOptType(preset.optType, false);
+      hideToast();
+      renderAllForms();
+      runCalculation(true);
+    }
+
+    function setOptType(type, triggerCalc = true) {
+      currentOptType = type;
+      const btnMax = document.getElementById('btn-opt-max');
+      const btnMin = document.getElementById('btn-opt-min');
+      const unitPrompt = document.getElementById('unitPromptLabel');
+
+      if (type === 'max') {
+        btnMax.classList.add('active');
+        btnMin.classList.remove('active');
+        unitPrompt.innerText = '效益的衡量單位是什麼？';
+      } else {
+        btnMin.classList.add('active');
+        btnMax.classList.remove('active');
+        unitPrompt.innerText = '成本的衡量單位是什麼？';
+      }
+
+      if (triggerCalc) {
+        renderOptionsForm();
+        runCalculation(false);
+      }
+    }
+
+    function handleGlobalInputChange() {
+      renderOptionsForm();
+      runCalculation(false);
+    }
+
+    function toggleBeginnerGuide() {
+      isGuideOpen = !isGuideOpen;
+      syncGuideUI();
+      saveStateToStorage();
+    }
+
+    function syncGuideUI() {
+      document.getElementById('beginnerGuideCard').classList.toggle('hidden', !isGuideOpen);
+      document.getElementById('btnGuideToggle').innerText = isGuideOpen ? '📖 收合說明' : '📖 使用說明';
+    }
+
+    function toggleCompactDisplay() {
+      useCompactNumbers = !useCompactNumbers;
+      syncCompactBtnUI();
+      runCalculation(false);
+    }
+
+    function syncCompactBtnUI() {
+      const btn = document.getElementById('btnToggleCompact');
+      btn.innerText = useCompactNumbers ? 'k/M/B: 開' : 'k/M/B: 關';
+      btn.classList.toggle('compact-on', useCompactNumbers);
+    }
+
+    function showToast(msg, isSuccess = false) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').innerText = msg;
+      banner.classList.toggle('success', isSuccess);
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function toggleAcademicDrawer() {
+      isAcademicOpen = !isAcademicOpen;
+      const body = document.getElementById('academicDrawerBody');
+      const label = document.getElementById('drawerToggleLabel');
+      if (isAcademicOpen) {
+        body.classList.remove('hidden');
+        label.innerText = '收合檢視 ▲';
+      } else {
+        body.classList.add('hidden');
+        label.innerText = '展開檢視 ▼';
+      }
+    }
+
+    function copyPlainSummary() {
+      if (!lastPlainSummaryText) {
+        showToast('目前沒有可複製的計算結果。');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPlainSummaryText)
+          .then(() => showToast('已將最佳分配建議複製到剪貼簿！', true))
+          .catch(() => showToast('複製失敗，請手動選取文字複製。'));
+      } else {
+        showToast('此瀏覽器環境不支援自動複製，請手動選取文字。');
+      }
+    }
+
+    /**
+     * ==========================================================================
+     * 3. A / B 釘選比較與 What-If 滑桿控制
+     * ==========================================================================
+     */
+    function pinCurrentAsBaseline() {
+      if (!lastSolution || !lastSolution.feasible) {
+        showToast('目前沒有可釘選的最佳方案，請先調整條件算出可行解。');
+        return;
+      }
+      pinnedBaseline = {
+        optType: currentOptType,
+        z: cleanNumber(lastSolution.z),
+        vars: lastSolution.vars.map(v => cleanNumber(v)),
+        optionNames: options.map(o => o.name || '未命名方案'),
+        optionUnits: options.map(o => o.unit || '個'),
+        targetUnit: document.getElementById('targetUnit').value || '單位'
+      };
+      syncPinBtnUI();
+      renderCompareCard(lastSolution, document.getElementById('integerOnly').checked);
+      showToast('已釘選為基準方案！現在調整左側條件或拖曳右側滑桿，即可即時比較差異。', true);
+    }
+
+    function clearPinnedBaseline() {
+      pinnedBaseline = null;
+      syncPinBtnUI();
+      document.getElementById('compareCard').classList.add('hidden');
+    }
+
+    function syncPinBtnUI() {
+      const btn = document.getElementById('btnPinBaseline');
+      if (pinnedBaseline) {
+        btn.innerText = '📌 更新基準';
+        btn.classList.add('active-pill');
+      } else {
+        btn.innerText = '📌 釘選基準';
+        btn.classList.remove('active-pill');
+      }
+    }
+
+    /**
+     * What-If 滑桿拖曳事件（不重建滑桿 DOM，確保 60fps 順滑拖曳不掉焦點）
+     */
+    function handleWhatIfSlide(rIdx, rawVal) {
+      const newVal = parseFloat(rawVal);
+      if (!Number.isFinite(newVal)) return;
+
+      // 首次拖曳時紀錄原始資源上限快照，方便一鍵還原
+      if (!whatIfSnapshot) {
+        whatIfSnapshot = resources.map(r => r.limit);
+        document.getElementById('whatIfBar').classList.remove('hidden');
+      }
+
+      resources[rIdx].limit = newVal;
+
+      // 同步更新左側步驟 2 對應的數字輸入框，但不整個重繪左側 DOM
+      const leftInput = document.getElementById(`res-limit-input-${rIdx}`);
+      if (leftInput) leftInput.value = newVal;
+
+      // 同步更新滑桿旁顯示數值
+      const sliderValEl = document.getElementById(`whatif-val-${rIdx}`);
+      if (sliderValEl) {
+        sliderValEl.innerText = `${formatDisplayNumber(newVal)} ${resources[rIdx].unit || ''}`;
+      }
+
+      // 執行計算並以「保留滑桿 DOM」模式更新右側結果
+      runCalculation(false);
+    }
+
+    function resetWhatIf() {
+      if (!whatIfSnapshot) return;
+      whatIfSnapshot.forEach((origLimit, idx) => {
+        if (resources[idx]) resources[idx].limit = origLimit;
+      });
+      whatIfSnapshot = null;
+      document.getElementById('whatIfBar').classList.add('hidden');
+      renderResourcesForm();
+      runCalculation(true);
+      showToast('已還原為試算前的原始條件。', true);
+    }
+
+    function commitWhatIf() {
+      whatIfSnapshot = null;
+      document.getElementById('whatIfBar').classList.add('hidden');
+      renderResourcesForm();
+      runCalculation(true);
+      showToast('已保留目前的試算數值作為正式條件！', true);
+    }
+
+    /**
+     * ==========================================================================
+     * 4. 動態表單渲染（零數學術語 + 即時防呆驗證）
+     * ==========================================================================
+     */
+    function renderAllForms() {
+      renderResourcesForm();
+      renderOptionsForm();
+    }
+
+    function renderResourcesForm() {
+      const container = document.getElementById('resourcesContainer');
+
+      const html = resources.map((res, rIdx) => {
+        const resType = res.type || '<=';
+        const isNegative = res.limit < 0;
+        const limitLabel = resType === '<='
+          ? '最多可用數量'
+          : (resType === '>=' ? '至少需達門檻' : '必須剛好等於');
+
+        return `
+          <div class="item-card">
+            <div class="resource-row">
+              <div class="res-name-col">
+                <label class="field-label">條件／資源名稱</label>
+                <input type="text" value="${escapeHtml(res.name)}"
+                  onchange="updateResourceField(${rIdx}, 'name', this.value)"
+                  placeholder="例如：總預算、蛋白質需求" class="input-ctrl">
+              </div>
+              <div class="res-controls-group">
+                <div class="res-type-col">
+                  <label class="field-label">限制方式</label>
+                  <select onchange="updateResourceField(${rIdx}, 'type', this.value)" class="input-ctrl">
+                    <option value="<=" ${resType === '<=' ? 'selected' : ''}>最多可用 (≤)</option>
+                    <option value=">=" ${resType === '>=' ? 'selected' : ''}>至少達到 (≥)</option>
+                    <option value="="  ${resType === '='  ? 'selected' : ''}>剛好等於 (=)</option>
+                  </select>
+                </div>
+                <div class="res-limit-col">
+                  <label class="field-label">${limitLabel}</label>
+                  <input type="number" step="any" min="0" id="res-limit-input-${rIdx}" value="${res.limit}"
+                    onchange="updateResourceField(${rIdx}, 'limit', this.value)"
+                    class="input-ctrl input-num ${isNegative ? 'input-error' : ''}">
+                </div>
+                <div class="res-unit-col">
+                  <label class="field-label">單位</label>
+                  <input type="text" value="${escapeHtml(res.unit)}"
+                    onchange="updateResourceField(${rIdx}, 'unit', this.value)"
+                    placeholder="元/小時" class="input-ctrl input-center">
+                </div>
+                <button type="button" onclick="removeResource(${rIdx})" title="刪除此條件" class="btn-delete">
+                  🗑️
+                </button>
+              </div>
+            </div>
+            ${isNegative ? '<div class="inline-error-msg">⚠️ 條件數值建議填寫大於等於 0</div>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function renderOptionsForm() {
+      const container = document.getElementById('optionsContainer');
+      const targetUnit = document.getElementById('targetUnit').value || '單位';
+      const rewardLabel = currentOptType === 'max' ? '能帶來多少效益' : '會花費多少成本';
+
+      const html = options.map((opt, oIdx) => {
+        while (opt.resourceUsage.length < resources.length) opt.resourceUsage.push(0);
+        if (opt.resourceUsage.length > resources.length) opt.resourceUsage.length = resources.length;
+
+        const unitLabel = escapeHtml(opt.unit || '單位');
+        // 「最多選」留空 (null / '') 代表不限上限，僅在有填上限時檢查 min > max
+        const hasMax = opt.maxQty !== null && opt.maxQty !== undefined && opt.maxQty !== '';
+        const hasBoundError = opt.hasBounds && hasMax && Number(opt.minQty || 0) > Number(opt.maxQty);
+
+        const usageHtml = resources.map((res, rIdx) => {
+          const val = opt.resourceUsage[rIdx] !== undefined ? opt.resourceUsage[rIdx] : 0;
+          const resName = escapeHtml(res.name || '未命名條件');
+          const resUnit = escapeHtml(res.unit || '');
+          const rType = res.type || '<=';
+          const verb = rType === '<=' ? '會用掉多少' : (rType === '>=' ? '可提供多少' : '計入多少');
+
+          return `
+            <div class="usage-box">
+              <label class="usage-question">
+                每 1 ${unitLabel}${verb}「<strong>${resName}</strong>」？
+              </label>
+              <div class="usage-input-row">
+                <input type="number" step="any" value="${val}"
+                  onchange="updateOptionResourceUsage(${oIdx}, ${rIdx}, this.value)"
+                  class="input-ctrl input-num">
+                <span class="usage-unit-tag">${resUnit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="option-card">
+            <div class="option-top-grid">
+              <div>
+                <label class="field-label">方案名稱</label>
+                <input type="text" value="${escapeHtml(opt.name)}"
+                  onchange="updateOptionField(${oIdx}, 'name', this.value)"
+                  placeholder="例如：招牌便當、社群廣告" class="input-ctrl">
+              </div>
+              <div>
+                <label class="field-label">計算單位</label>
+                <input type="text" value="${escapeHtml(opt.unit)}"
+                  onchange="updateOptionField(${oIdx}, 'unit', this.value)"
+                  placeholder="班次/份/小時" class="input-ctrl input-center">
+              </div>
+              <div>
+                <label class="field-label">每 1 ${unitLabel}${rewardLabel} (${escapeHtml(targetUnit)})</label>
+                <input type="number" step="any" value="${opt.reward}"
+                  onchange="updateOptionField(${oIdx}, 'reward', this.value)"
+                  class="input-ctrl input-num">
+              </div>
+              <button type="button" onclick="removeOption(${oIdx})" title="刪除此方案" class="btn-delete">
+                🗑️
+              </button>
+            </div>
+
+            <div class="usage-grid">
+              ${usageHtml}
+            </div>
+
+            <div class="bounds-bar">
+              <label class="bounds-toggle">
+                <input type="checkbox" ${opt.hasBounds ? 'checked' : ''}
+                  onchange="toggleOptionBounds(${oIdx}, this.checked)">
+                <span>設定此方案的數量上下限（選填，最多選留空＝不限）</span>
+              </label>
+
+              <div class="bounds-inputs ${opt.hasBounds ? '' : 'hidden'}">
+                <div class="bound-pair">
+                  <span>最少選</span>
+                  <input type="number" min="0" step="any" value="${opt.minQty || 0}"
+                    onchange="updateOptionField(${oIdx}, 'minQty', this.value)"
+                    class="bound-mini-input ${hasBoundError ? 'input-error' : ''}">
+                  <span>${unitLabel}</span>
+                </div>
+                <div class="bound-pair">
+                  <span>最多選</span>
+                  <input type="number" min="0" step="any" placeholder="不限" value="${hasMax ? opt.maxQty : ''}"
+                    onchange="updateOptionField(${oIdx}, 'maxQty', this.value)"
+                    class="bound-mini-input ${hasBoundError ? 'input-error' : ''}">
+                  <span>${unitLabel}</span>
+                </div>
+              </div>
+            </div>
+            ${hasBoundError ? '<div class="inline-error-msg">⚠️ 「最少選」不可大於「最多選」，請調整數量範圍（或清空最多選代表不限）</div>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+
+      const addBtn = document.getElementById('btnAddOption');
+      addBtn.disabled = options.length >= 6;
+    }
+
+    /**
+     * ==========================================================================
+     * 5. 表單新增/修改/刪除操作
+     * ==========================================================================
+     */
+    function addResource() {
+      const idx = resources.length + 1;
+      const defaultType = currentOptType === 'min' ? '>=' : '<=';
+      resources.push({ name: `條件 ${idx}`, type: defaultType, limit: 100, unit: '單位' });
+      options.forEach(opt => opt.resourceUsage.push(1));
+      whatIfSnapshot = null;
+      document.getElementById('whatIfBar').classList.add('hidden');
+      renderAllForms();
+      runCalculation(true);
+    }
+
+    function removeResource(rIdx) {
+      if (resources.length <= 1) {
+        showToast('至少需要保留 1 項資源或門檻條件才能進行計算！');
+        return;
+      }
+      resources.splice(rIdx, 1);
+      options.forEach(opt => opt.resourceUsage.splice(rIdx, 1));
+      whatIfSnapshot = null;
+      document.getElementById('whatIfBar').classList.add('hidden');
+      renderAllForms();
+      runCalculation(true);
+    }
+
+    function updateResourceField(rIdx, field, val) {
+      if (field === 'limit') {
+        const parsed = parseFloat(val);
+        resources[rIdx][field] = Number.isFinite(parsed) ? parsed : 0;
+        whatIfSnapshot = null;
+        document.getElementById('whatIfBar').classList.add('hidden');
+        renderResourcesForm();
+        runCalculation(true);
+      } else {
+        resources[rIdx][field] = val;
+        renderResourcesForm();
+        renderOptionsForm();
+        runCalculation(true);
+      }
+    }
+
+    function addOption() {
+      if (options.length >= 6) {
+        showToast('為了保持畫面簡潔好操作，最多支援 6 個分配方案。');
+        return;
+      }
+      const idx = options.length + 1;
+      options.push({
+        name: `新方案 ${idx}`,
+        unit: '個',
+        reward: 25,
+        resourceUsage: new Array(resources.length).fill(2),
+        hasBounds: false,
+        minQty: 0,
+        maxQty: null
+      });
+      pinnedBaseline = null;
+      syncPinBtnUI();
+      renderOptionsForm();
+      runCalculation(false);
+    }
+
+    function removeOption(oIdx) {
+      if (options.length <= 2) {
+        showToast('至少需要保留 2 個方案才能幫您做最佳比較！');
+        return;
+      }
+      options.splice(oIdx, 1);
+      pinnedBaseline = null;
+      syncPinBtnUI();
+      renderOptionsForm();
+      runCalculation(false);
+    }
+
+    function updateOptionField(oIdx, field, val) {
+      if (field === 'maxQty') {
+        // 修復陷阱：留空代表「不限上限 (null)」，不再被誤設為 0
+        const trimmed = String(val).trim();
+        if (trimmed === '') {
+          options[oIdx].maxQty = null;
+        } else {
+          const parsed = parseFloat(trimmed);
+          options[oIdx].maxQty = Number.isFinite(parsed) ? parsed : null;
+        }
+        renderOptionsForm();
+      } else if (field === 'reward' || field === 'minQty') {
+        const parsed = parseFloat(val);
+        options[oIdx][field] = Number.isFinite(parsed) ? parsed : 0;
+        if (field === 'minQty') renderOptionsForm();
+      } else {
+        options[oIdx][field] = val;
+        if (field === 'unit') renderOptionsForm();
+      }
+      runCalculation(false);
+    }
+
+    function updateOptionResourceUsage(oIdx, rIdx, val) {
+      const parsed = parseFloat(val);
+      options[oIdx].resourceUsage[rIdx] = Number.isFinite(parsed) ? parsed : 0;
+      runCalculation(false);
+    }
+
+    function toggleOptionBounds(oIdx, checked) {
+      options[oIdx].hasBounds = checked;
+      renderOptionsForm();
+      runCalculation(false);
+    }
+
+    /**
+     * ==========================================================================
+     * 6. 純原生 JavaScript 雙階段單純形法 (支援 <=, >=, = 與影子價格) + 分支定界
+     * ==========================================================================
+     */
+    const DecisionSolver = {
+      solve: function(numVars, objCoeffs, optType, constraints, integerOnly) {
+        const isMax = optType === 'max';
+        const c = objCoeffs.map(v => isMax ? v : -v);
+        const rootLP = this.solveSimplex(numVars, c, constraints);
+
+        if (rootLP.status !== 'optimal') {
+          return { feasible: false, status: rootLP.status };
+        }
+
+        if (!integerOnly) {
+          const shadowPrices = rootLP.shadowPrices.map(sp => {
+            if (sp === null) return null;
+            const val = isMax ? sp : -sp;
+            return Math.abs(val) < 1e-7 ? 0 : val;
+          });
+          const rawZ = isMax ? rootLP.z : -rootLP.z;
+          return {
+            feasible: true,
+            status: 'optimal',
+            z: cleanNumber(rawZ),
+            vars: rootLP.vars.map(v => cleanNumber(v)),
+            shadowPrices
+          };
+        }
+
+        return this.solveBranchAndBound(numVars, c, constraints, isMax, rootLP);
+      },
+
+      solveSimplex: function(n, c, conList) {
+        const EPS = 1e-8;
+        const normCons = conList.map(con => {
+          let coeffs = Array.from({ length: n }, (_, j) => Number(con.coeffs[j] || 0));
+          let type = con.type;
+          let rhs = Number(con.rhs);
+          let flipped = false;
+          if (!Number.isFinite(rhs) || coeffs.some(v => !Number.isFinite(v))) return null;
+          if (rhs < -EPS) {
+            rhs = -rhs;
+            coeffs = coeffs.map(v => -v);
+            flipped = true;
+            if (type === '<=') type = '>=';
+            else if (type === '>=') type = '<=';
+          }
+          return { coeffs, type, rhs: Math.max(0, rhs), flipped };
+        });
+
+        if (normCons.some(x => !x) || normCons.some(x => !['<=', '>=', '='].includes(x.type))) {
+          return { status: 'invalid', feasible: false };
+        }
+
+        let slackCount = 0, artificialCount = 0;
+        normCons.forEach(con => {
+          if (con.type === '<=') slackCount++;
+          else if (con.type === '>=') { slackCount++; artificialCount++; }
+          else artificialCount++;
+        });
+
+        const m0 = normCons.length;
+        const totalCols = n + slackCount + artificialCount;
+        const rhsCol = totalCols;
+        let tableau = Array.from({ length: m0 + 1 }, () => new Array(totalCols + 1).fill(0));
+        let basis = new Array(m0).fill(-1);
+        const isArtificial = new Array(totalCols).fill(false);
+        const conDualMeta = new Array(m0).fill(null);
+
+        let sIdx = n, aIdx = n + slackCount;
+
+        for (let i = 0; i < m0; i++) {
+          const con = normCons[i];
+          for (let j = 0; j < n; j++) tableau[i][j] = con.coeffs[j];
+          tableau[i][rhsCol] = con.rhs;
+          if (con.type === '<=') {
+            tableau[i][sIdx] = 1;
+            basis[i] = sIdx;
+            conDualMeta[i] = { col: sIdx, sign: con.flipped ? -1 : 1, origRow: i };
+            sIdx++;
+          } else if (con.type === '>=') {
+            tableau[i][sIdx] = -1;
+            conDualMeta[i] = { col: sIdx, sign: con.flipped ? 1 : -1, origRow: i };
+            sIdx++;
+            tableau[i][aIdx] = 1;
+            basis[i] = aIdx;
+            isArtificial[aIdx++] = true;
+          } else {
+            // '=' 等式限制：透過人工變數欄位在 Phase 2 結束後即可讀取對偶影子價格
+            tableau[i][aIdx] = 1;
+            basis[i] = aIdx;
+            conDualMeta[i] = { col: aIdx, sign: con.flipped ? -1 : 1, origRow: i };
+            isArtificial[aIdx++] = true;
+          }
+        }
+
+        const pivot = (row, col) => {
+          const v = tableau[row][col];
+          if (Math.abs(v) < EPS) return false;
+          for (let j = 0; j <= rhsCol; j++) tableau[row][j] /= v;
+          for (let i = 0; i < tableau.length; i++) {
+            if (i === row) continue;
+            const f = tableau[i][col];
+            if (Math.abs(f) < EPS) continue;
+            for (let j = 0; j <= rhsCol; j++) tableau[i][j] -= f * tableau[row][j];
+          }
+          basis[row] = col;
+          return true;
+        };
+
+        const optimize = (objective, forbidden = []) => {
+          const limit = 2000;
+          for (let iter = 0; iter < limit; iter++) {
+            const obj = tableau[tableau.length - 1];
+            let col = -1, mostNegative = -EPS;
+            for (let j = 0; j < totalCols; j++) {
+              if (!forbidden[j] && obj[j] < mostNegative) {
+                mostNegative = obj[j];
+                col = j;
+              }
+            }
+            if (col < 0) return 'optimal';
+            let row = -1, bestRatio = Infinity;
+            for (let i = 0; i < basis.length; i++) {
+              const a = tableau[i][col];
+              if (a <= EPS) continue;
+              const ratio = tableau[i][rhsCol] / a;
+              if (ratio < bestRatio - EPS || (Math.abs(ratio - bestRatio) <= EPS && (row < 0 || basis[i] < basis[row]))) {
+                bestRatio = ratio;
+                row = i;
+              }
+            }
+            if (row < 0) return 'unbounded';
+            pivot(row, col);
+          }
+          return 'iteration_limit';
+        };
+
+        if (artificialCount > 0) {
+          let phase1 = tableau[tableau.length - 1];
+          for (let j = 0; j < totalCols; j++) if (isArtificial[j]) phase1[j] = 1;
+          for (let i = 0; i < basis.length; i++) {
+            if (isArtificial[basis[i]]) {
+              for (let j = 0; j <= rhsCol; j++) phase1[j] -= tableau[i][j];
+            }
+          }
+          const phase1Status = optimize(phase1);
+          if (phase1Status !== 'optimal') return { status: phase1Status, feasible: false };
+          if (Math.abs(tableau[tableau.length - 1][rhsCol]) > 1e-6) {
+            return { status: 'infeasible', feasible: false };
+          }
+
+          for (let i = basis.length - 1; i >= 0; i--) {
+            if (!isArtificial[basis[i]]) continue;
+            let col = -1;
+            for (let j = 0; j < totalCols; j++) {
+              if (!isArtificial[j] && Math.abs(tableau[i][j]) > EPS) { col = j; break; }
+            }
+            if (col >= 0) {
+              pivot(i, col);
+            } else {
+              // 冗餘限制式被移除時，將其影子價格標記為 null
+              const removedBasisCol = basis[i];
+              conDualMeta.forEach((m, idx) => {
+                if (m && m.col === removedBasisCol) conDualMeta[idx] = null;
+              });
+              tableau.splice(i, 1);
+              basis.splice(i, 1);
+            }
+          }
+        }
+
+        const objective = new Array(totalCols + 1).fill(0);
+        for (let j = 0; j < n; j++) objective[j] = -c[j];
+        tableau[tableau.length - 1] = objective;
+        for (let i = 0; i < basis.length; i++) {
+          const b = basis[i];
+          const factor = objective[b];
+          if (Math.abs(factor) > EPS) {
+            for (let j = 0; j <= rhsCol; j++) objective[j] -= factor * tableau[i][j];
+          }
+        }
+
+        const status = optimize(objective, isArtificial);
+        if (status !== 'optimal') return { status, feasible: false };
+
+        const vars = new Array(n).fill(0);
+        for (let i = 0; i < basis.length; i++) {
+          if (basis[i] < n) vars[basis[i]] = Math.abs(tableau[i][rhsCol]) < EPS ? 0 : tableau[i][rhsCol];
+        }
+
+        const finalObjRow = tableau[tableau.length - 1];
+        const shadowPrices = conDualMeta.map(meta => {
+          if (!meta) return null;
+          return finalObjRow[meta.col] * meta.sign;
+        });
+
+        return {
+          feasible: true,
+          status: 'optimal',
+          z: finalObjRow[rhsCol],
+          vars,
+          shadowPrices
+        };
+      },
+
+      solveBranchAndBound: function(numVars, c, baseCons, isMax, rootLP) {
+        let bestZ = -Infinity, bestVars = null;
+        const queue = [{ cons: baseCons, lp: rootLP }];
+        let explored = 0;
+        const maxNodes = 5000;
+
+        while (queue.length && explored < maxNodes) {
+          queue.sort((a, b) => b.lp.z - a.lp.z);
+          const node = queue.shift();
+          explored++;
+          if (bestVars && node.lp.z <= bestZ + 1e-7) continue;
+
+          let fracIdx = -1;
+          for (let i = 0; i < numVars; i++) {
+            if (Math.abs(node.lp.vars[i] - Math.round(node.lp.vars[i])) > 1e-6) {
+              fracIdx = i;
+              break;
+            }
+          }
+
+          if (fracIdx < 0) {
+            bestZ = node.lp.z;
+            bestVars = node.lp.vars.map(v => Math.round(v));
+            continue;
+          }
+
+          const value = node.lp.vars[fracIdx];
+          for (const branch of [
+            { type: '<=', rhs: Math.floor(value) },
+            { type: '>=', rhs: Math.ceil(value) }
+          ]) {
+            const row = new Array(numVars).fill(0);
+            row[fracIdx] = 1;
+            const cons = [...node.cons, { coeffs: row, type: branch.type, rhs: branch.rhs }];
+            const lp = this.solveSimplex(numVars, c, cons);
+            if (lp.status === 'optimal' && (!bestVars || lp.z > bestZ + 1e-7)) {
+              queue.push({ cons, lp });
+            }
+          }
+        }
+
+        if (!bestVars) {
+          return { feasible: false, status: queue.length ? 'search_limit' : 'infeasible' };
+        }
+        const rawBestZ = isMax ? bestZ : -bestZ;
+        return {
+          feasible: true,
+          status: queue.length ? 'search_limit_with_solution' : 'optimal',
+          z: cleanNumber(rawBestZ),
+          vars: bestVars,
+          shadowPrices: null
+        };
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 7. 執行計算並渲染白話結果、2D 可行解視覺圖與學術區
+     * ==========================================================================
+     */
+    function buildInternalConstraints() {
+      const internalCons = [];
+
+      resources.forEach((res, rIdx) => {
+        const resType = res.type || '<=';
+        const suffix = resType === '<=' ? '上限' : (resType === '>=' ? '門檻' : '等式要求');
+        const coeffs = options.map(opt => opt.resourceUsage[rIdx] || 0);
+        internalCons.push({
+          label: `${res.name}${suffix}`,
+          coeffs: coeffs,
+          type: resType,
+          rhs: res.limit
+        });
+      });
+
+      options.forEach((opt, oIdx) => {
+        if (opt.hasBounds) {
+          if (opt.minQty > 0) {
+            const minCoeffs = new Array(options.length).fill(0);
+            minCoeffs[oIdx] = 1;
+            internalCons.push({
+              label: `${opt.name}最少數量`,
+              coeffs: minCoeffs,
+              type: '>=',
+              rhs: opt.minQty
+            });
+          }
+          // 僅在 maxQty 非空且為有效非負數時才加入上限限制
+          if (opt.maxQty !== undefined && opt.maxQty !== null && opt.maxQty !== '' && opt.maxQty >= 0) {
+            const maxCoeffs = new Array(options.length).fill(0);
+            maxCoeffs[oIdx] = 1;
+            internalCons.push({
+              label: `${opt.name}最多數量`,
+              coeffs: maxCoeffs,
+              type: '<=',
+              rhs: Number(opt.maxQty)
+            });
+          }
+        }
+      });
+
+      return internalCons;
+    }
+
+    /**
+     * @param {boolean} rebuildSliders 是否重新建立右側滑桿 DOM（拖曳滑桿當下傳 false 以免中斷手勢）
+     */
+    function runCalculation(rebuildSliders = true) {
+      saveStateToStorage();
+
+      const integerOnly = document.getElementById('integerOnly').checked;
+      const objCoeffs = options.map(o => o.reward);
+      const internalCons = buildInternalConstraints();
+
+      const solution = DecisionSolver.solve(options.length, objCoeffs, currentOptType, internalCons, integerOnly);
+      lastSolution = solution;
+
+      renderPlainResults(solution, integerOnly, rebuildSliders);
+      render2DVisualization(solution, internalCons, integerOnly);
+      renderAcademicDrawer(solution, internalCons, integerOnly);
+    }
+
+    function renderPlainResults(solution, integerOnly, rebuildSliders) {
+      document.getElementById('modeIndicator').innerText = integerOnly ? '整數模式' : '小數比例';
+
+      const infeasibleCard = document.getElementById('infeasibleCard');
+      const feasibleCard = document.getElementById('feasibleCard');
+      const searchLimitNotice = document.getElementById('searchLimitNotice');
+      const minZeroHint = document.getElementById('minZeroHint');
+
+      if (!solution || !solution.feasible) {
+        lastPlainSummaryText = '';
+        infeasibleCard.classList.remove('hidden');
+        feasibleCard.classList.add('hidden');
+
+        const titleEl = document.getElementById('errorTitle');
+        const descEl = document.getElementById('errorDesc');
+        const status = solution ? solution.status : 'infeasible';
+
+        if (status === 'unbounded') {
+          titleEl.innerText = '♾️ 條件不足，目標值會無限放大（無界解）';
+          descEl.innerText = '目前有方案可以無限制增加數量且不受資源上限約束（例如資源消耗填 0 且未設定「最多選」上限）。請補上資源上限或為方案設定「最多數量」後再計算。';
+        } else if (status === 'search_limit' || status === 'iteration_limit') {
+          titleEl.innerText = '⏱️ 計算複雜度過高，已達搜尋上限';
+          descEl.innerText = '在整數模式下可能的組合數過多。建議先取消勾選「數量必須是整數」檢視比例解，或為各方案設定較合理的數量上下限。';
+        } else {
+          titleEl.innerText = '⚠️ 找不到同時符合所有條件的方案（無可行解）';
+          descEl.innerText = '目前的資源上限可能不足以支應「至少達到」門檻、「剛好等於」要求或方案的「最少數量」，或是條件互相衝突。建議拖曳下方滑桿放寬條件，或按「還原原值」再試一次。';
+        }
+        renderResourceStatusList(null, rebuildSliders);
+        return;
+      }
+
+      infeasibleCard.classList.add('hidden');
+      feasibleCard.classList.remove('hidden');
+      searchLimitNotice.classList.toggle('hidden', solution.status !== 'search_limit_with_solution');
+
+      const targetUnit = document.getElementById('targetUnit').value || '單位';
+      const heroCard = document.getElementById('summaryHeroCard');
+      const headlineLabel = document.getElementById('resultHeadlineLabel');
+      const goalHeadline = currentOptType === 'max' ? '預估最高總效益' : '預估最低總成本';
+
+      heroCard.classList.toggle('min-mode', currentOptType !== 'max');
+      headlineLabel.innerText = goalHeadline;
+
+      const safeZ = cleanNumber(solution.z);
+      const formattedZ = formatDisplayNumber(safeZ);
+      const exactZ = formatExactNumber(safeZ);
+      const totalEl = document.getElementById('resultTotalValue');
+      totalEl.innerText = formattedZ;
+      totalEl.title = `精確數值：${exactZ} ${targetUnit}`;
+      document.getElementById('resultTotalUnit').innerText = targetUnit;
+
+      // 檢查是否為「花最少錢 + 沒有任何 >= 或 = 門檻 + 最佳解全為 0」的防呆情境
+      const allZero = solution.vars.every(v => Math.abs(v) < 1e-6);
+      const hasMinRequirement = resources.some(r => (r.type === '>=' || r.type === '=') && r.limit > 0)
+        || options.some(o => o.hasBounds && o.minQty > 0);
+      minZeroHint.classList.toggle('hidden', !(currentOptType === 'min' && allZero && !hasMinRequirement));
+
+      // 渲染 A / B 釘選比較卡
+      renderCompareCard(solution, integerOnly);
+
+      // 1. 各方案建議數量卡片
+      const maxQty = Math.max(...solution.vars, 1);
+      const chosenPartsHtml = [];
+      const chosenPartsPlain = [];
+
+      const optionCardsHtml = options.map((opt, idx) => {
+        const rawVal = cleanNumber(solution.vars[idx] || 0);
+        const qty = integerOnly ? Math.round(rawVal) : cleanNumber(parseFloat(rawVal.toFixed(2)));
+        const pct = Math.min(100, Math.round((qty / maxQty) * 100));
+        const optName = escapeHtml(opt.name || '未命名方案');
+        const optUnit = escapeHtml(opt.unit || '個');
+
+        if (qty > 0) {
+          chosenPartsHtml.push(`<strong>${optName} ${formatDisplayNumber(qty)} ${optUnit}</strong>`);
+          chosenPartsPlain.push(`${opt.name || '未命名方案'} ${formatExactNumber(qty)} ${opt.unit || '個'}`);
+        }
+
+        return `
+          <div class="alloc-card ${qty > 0 ? 'chosen' : ''}">
+            <div class="alloc-top">
+              <span>建議分配 <strong>${optName}</strong></span>
+              <span class="alloc-qty" title="精確數值：${formatExactNumber(qty)}">${formatDisplayNumber(qty)} <small style="font-weight:600;color:#64748b;">${optUnit}</small></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${qty > 0 ? '' : 'muted'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('optionResultsList').innerHTML = optionCardsHtml;
+
+      const plainSentenceEl = document.getElementById('resultPlainSentence');
+      if (chosenPartsHtml.length > 0) {
+        plainSentenceEl.innerHTML = `✨ <strong>最佳策略：</strong>建議選擇 ${chosenPartsHtml.join('、')}，即可達成最理想的目標成果！`;
+        lastPlainSummaryText = `【決策計算結果】\n${goalHeadline}：${exactZ} ${targetUnit}\n最佳策略：建議選擇 ${chosenPartsPlain.join('、')}。`;
+      } else {
+        plainSentenceEl.innerHTML = `✨ <strong>最佳策略：</strong>在目前設定下，建議各方案先配置為 0 單位。`;
+        lastPlainSummaryText = `【決策計算結果】\n${goalHeadline}：${exactZ} ${targetUnit}\n最佳策略：目前建議各方案配置為 0 單位。`;
+      }
+
+      // 2. 各項資源／門檻使用狀況 + What-If 滑桿
+      renderResourceStatusList(solution, rebuildSliders);
+    }
+
+    /**
+     * 獨立渲染資源狀況與 What-If 滑桿（即使目前無可行解也能持續拖曳滑桿調回可行區間）
+     */
+    function renderResourceStatusList(solution, rebuildSliders) {
+      const container = document.getElementById('resourceResultsList');
+      const needsFullRebuild = rebuildSliders || container.children.length !== resources.length;
+
+      if (needsFullRebuild) {
+        const cardsHtml = resources.map((res, rIdx) => {
+          const baseRef = whatIfSnapshot ? whatIfSnapshot[rIdx] : res.limit;
+          const sliderMax = Math.max(10, Math.ceil((baseRef > 0 ? baseRef : 10) * 1.6));
+          const sliderStep = baseRef > 0 && baseRef <= 20 ? 0.5 : (baseRef > 500 ? Math.pow(10, Math.max(0, Math.floor(Math.log10(baseRef)) - 2)) : 1);
+
+          return `
+            <div class="res-status-card" id="res-card-${rIdx}">
+              <div class="res-status-top">
+                <strong id="res-title-${rIdx}"></strong>
+                <span id="res-badge-${rIdx}"></span>
+              </div>
+              <div class="res-status-detail" id="res-detail-${rIdx}"></div>
+              <div class="progress-track">
+                <div class="progress-fill" id="res-bar-${rIdx}" style="width: 0%"></div>
+              </div>
+              <div class="whatif-slider-wrap">
+                <span class="whatif-slider-label">🎚️ 試算調整</span>
+                <input type="range" class="whatif-slider" id="whatif-slider-${rIdx}"
+                  min="0" max="${sliderMax}" step="${sliderStep}" value="${res.limit}"
+                  oninput="handleWhatIfSlide(${rIdx}, this.value)">
+                <span class="whatif-slider-val" id="whatif-val-${rIdx}">${formatDisplayNumber(res.limit)} ${escapeHtml(res.unit || '')}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = cardsHtml;
+      }
+
+      resources.forEach((res, rIdx) => {
+        const resType = res.type || '<=';
+        const limit = cleanNumber(res.limit);
+        const resName = escapeHtml(res.name || '條件');
+        const resUnit = escapeHtml(res.unit || '');
+        const limitStr = formatDisplayNumber(limit);
+
+        const titleEl = document.getElementById(`res-title-${rIdx}`);
+        const badgeEl = document.getElementById(`res-badge-${rIdx}`);
+        const detailEl = document.getElementById(`res-detail-${rIdx}`);
+        const barEl = document.getElementById(`res-bar-${rIdx}`);
+        const valEl = document.getElementById(`whatif-val-${rIdx}`);
+
+        if (!solution || !solution.feasible) {
+          const typeWord = resType === '<=' ? '總上限' : (resType === '>=' ? '最低門檻' : '規定目標');
+          if (titleEl) titleEl.innerHTML = `${resName}`;
+          if (badgeEl) badgeEl.innerHTML = `<span class="badge-bottleneck">目前條件無解</span>`;
+          if (detailEl) detailEl.innerHTML = `目前設定${typeWord}：<strong>${limitStr}</strong> ${resUnit}`;
+          if (barEl) {
+            barEl.className = 'progress-fill muted';
+            barEl.style.width = '0%';
+          }
+          if (valEl) valEl.innerText = `${limitStr} ${resUnit}`;
+          return;
+        }
+
+        let used = 0;
+        options.forEach((opt, oIdx) => {
+          used += (opt.resourceUsage[rIdx] || 0) * (solution.vars[oIdx] || 0);
+        });
+        used = cleanNumber(used);
+
+        const diff = cleanNumber(Math.abs(limit - used));
+        const isTight = diff < 1e-3;
+
+        // 保留真實達成率（如 150%），僅鎖定進度條視覺寬度上限為 100%
+        const rawPct = limit > 0 ? Math.round((used / limit) * 100) : (used > 0 ? 100 : 0);
+        const barPct = Math.min(100, Math.max(0, rawPct));
+        const usedStr = formatDisplayNumber(used);
+        const diffStr = formatDisplayNumber(diff);
+
+        let badgeHtml = '';
+        let detailHtml = '';
+        let fillClass = 'emerald';
+
+        if (resType === '<=') {
+          badgeHtml = isTight
+            ? `<span class="badge-bottleneck">⚠️ 已全數用完（關鍵瓶頸）</span>`
+            : `<span class="badge-ok">還剩 ${diffStr} ${resUnit}</span>`;
+          detailHtml = `已使用 <strong>${usedStr}</strong> ${resUnit} ／ 總上限 ${limitStr} ${resUnit}`;
+          fillClass = isTight ? 'danger' : (rawPct >= 80 ? '' : 'emerald');
+        } else if (resType === '>=') {
+          badgeHtml = isTight
+            ? `<span class="badge-bottleneck">🎯 剛好達標（關鍵門檻）</span>`
+            : `<span class="badge-ok">已達標（超出 ${diffStr} ${resUnit}）</span>`;
+          detailHtml = `目前達成 <strong>${usedStr}</strong> ${resUnit} ／ 最低門檻 ${limitStr} ${resUnit}`;
+          fillClass = isTight ? '' : 'emerald';
+        } else {
+          badgeHtml = isTight
+            ? `<span class="badge-ok">🎯 剛好符合 (=)</span>`
+            : `<span class="badge-bottleneck">⚠️ 差距 ${diffStr} ${resUnit}</span>`;
+          detailHtml = `實際總計 <strong>${usedStr}</strong> ${resUnit} ／ 規定目標 ${limitStr} ${resUnit}`;
+          fillClass = isTight ? '' : 'danger';
+        }
+
+        if (titleEl) titleEl.innerHTML = `${resName} (${rawPct}%)`;
+        if (badgeEl) badgeEl.innerHTML = badgeHtml;
+        if (detailEl) detailEl.innerHTML = detailHtml;
+        if (barEl) {
+          barEl.className = `progress-fill ${fillClass}`;
+          barEl.style.width = `${barPct}%`;
+        }
+        if (valEl) valEl.innerText = `${limitStr} ${resUnit}`;
+      });
+    }
+
+    /**
+     * 渲染方案 A / B 釘選比較卡
+     */
+    function renderCompareCard(solution, integerOnly) {
+      const card = document.getElementById('compareCard');
+      if (!pinnedBaseline || !solution || !solution.feasible || pinnedBaseline.optType !== currentOptType) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      const curZ = cleanNumber(solution.z);
+      const baseZ = pinnedBaseline.z;
+      const diffZ = cleanNumber(curZ - baseZ);
+      const pctStr = Math.abs(baseZ) > 1e-9
+        ? ` (${diffZ >= 0 ? '+' : ''}${((diffZ / Math.abs(baseZ)) * 100).toFixed(1)}%)`
+        : '';
+      const sign = diffZ > 0 ? '+' : '';
+      const isBetter = currentOptType === 'max' ? diffZ > 1e-6 : diffZ < -1e-6;
+      const isWorse = currentOptType === 'max' ? diffZ < -1e-6 : diffZ > 1e-6;
+      const cls = isBetter ? 'delta-good' : (isWorse ? 'delta-bad' : 'delta-neutral');
+      const label = currentOptType === 'max' ? '總效益變化' : '總成本變化';
+      const unit = document.getElementById('targetUnit').value || '單位';
+
+      document.getElementById('compareDeltaRow').innerHTML = `
+        <span class="${cls}">
+          ${label}：${Math.abs(diffZ) < 1e-6 ? '無變化 (0)' : `${sign}${formatDisplayNumber(diffZ)} ${escapeHtml(unit)}${pctStr}`}
+        </span>
+        <span style="font-size:0.72rem;font-weight:600;color:#64748b;margin-left:6px;">
+          (基準：${formatDisplayNumber(baseZ)} ${escapeHtml(pinnedBaseline.targetUnit)})
+        </span>
+      `;
+
+      const pillsHtml = options.map((opt, idx) => {
+        const curQty = integerOnly ? Math.round(solution.vars[idx] || 0) : cleanNumber(parseFloat((solution.vars[idx] || 0).toFixed(2)));
+        const baseQty = pinnedBaseline.vars[idx] !== undefined ? cleanNumber(parseFloat(pinnedBaseline.vars[idx].toFixed(2))) : 0;
+        const d = cleanNumber(curQty - baseQty);
+        const diffTag = Math.abs(d) < 1e-6 ? '不變' : `${d > 0 ? '+' : ''}${formatDisplayNumber(d)}`;
+        return `<span class="compare-pill"><strong>${escapeHtml(opt.name)}</strong>: ${formatDisplayNumber(baseQty)} → ${formatDisplayNumber(curQty)} (${diffTag})</span>`;
+      }).join('');
+
+      document.getElementById('comparePills').innerHTML = pillsHtml;
+    }
+
+    /**
+     * ==========================================================================
+     * 8. 純 SVG 二維可行解區域圖 (當 options.length === 2 時自動啟用)
+     * ==========================================================================
+     */
+    function clipPolygonHalfPlane(poly, a, b, c) {
+      // 保留滿足 a*x + b*y <= c + eps 的多邊形區域 (Sutherland-Hodgman 演算法)
+      const EPS = 1e-7;
+      if (!poly || poly.length === 0) return [];
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const next = poly[(i + 1) % poly.length];
+        const vCurr = a * curr.x + b * curr.y - c;
+        const vNext = a * next.x + b * next.y - c;
+        const inCurr = vCurr <= EPS;
+        const inNext = vNext <= EPS;
+
+        if (inCurr && inNext) {
+          out.push(next);
+        } else if (inCurr && !inNext) {
+          const t = vCurr / (vCurr - vNext);
+          out.push({ x: curr.x + t * (next.x - curr.x), y: curr.y + t * (next.y - curr.y) });
+        } else if (!inCurr && inNext) {
+          const t = vCurr / (vCurr - vNext);
+          out.push({ x: curr.x + t * (next.x - curr.x), y: curr.y + t * (next.y - curr.y) });
+          out.push(next);
+        }
+      }
+      return out;
+    }
+
+    function clipLineToBox(a, b, c, maxX, maxY) {
+      // 求直線 a*x + b*y = c 在矩形 [0, maxX] x [0, maxY] 內的端點
+      const pts = [];
+      const EPS = 1e-7;
+      const addPt = (x, y) => {
+        if (x < -EPS || x > maxX + EPS || y < -EPS || y > maxY + EPS) return;
+        const cx = Math.max(0, Math.min(maxX, x));
+        const cy = Math.max(0, Math.min(maxY, y));
+        if (!pts.some(p => Math.hypot(p.x - cx, p.y - cy) < 1e-4)) {
+          pts.push({ x: cx, y: cy });
+        }
+      };
+
+      if (Math.abs(b) > EPS) {
+        addPt(0, c / b);
+        addPt(maxX, (c - a * maxX) / b);
+      }
+      if (Math.abs(a) > EPS) {
+        addPt(c / a, 0);
+        addPt((c - b * maxY) / a, maxY);
+      }
+      return pts.length >= 2 ? [pts[0], pts[1]] : null;
+    }
+
+    function niceAxisMax(val) {
+      if (!Number.isFinite(val) || val <= 0) return 10;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(val)));
+      const norm = val / pow10;
+      let mult = 10;
+      if (norm <= 1.2) mult = 1.2;
+      else if (norm <= 1.5) mult = 1.5;
+      else if (norm <= 2) mult = 2;
+      else if (norm <= 2.5) mult = 2.5;
+      else if (norm <= 3) mult = 3;
+      else if (norm <= 4) mult = 4;
+      else if (norm <= 5) mult = 5;
+      else if (norm <= 6) mult = 6;
+      else if (norm <= 8) mult = 8;
+      return Math.max(1, parseFloat((mult * pow10).toPrecision(6)));
+    }
+
+    function render2DVisualization(solution, internalCons, integerOnly) {
+      const card = document.getElementById('viz2dCard');
+      const note = document.getElementById('viz2dDisabledNote');
+
+      if (options.length !== 2) {
+        card.classList.add('hidden');
+        note.classList.remove('hidden');
+        document.getElementById('vizOptCount').innerText = options.length;
+        return;
+      }
+
+      card.classList.remove('hidden');
+      note.classList.add('hidden');
+      document.getElementById('vizModeTag').innerText = integerOnly ? '整數格點 MIP 圖' : '連續平面 LP 圖';
+
+      // 1. 先在大方框內裁剪出真實頂點，決定最佳座標範圍
+      const BIG = 1e6;
+      let testPoly = [{ x: 0, y: 0 }, { x: BIG, y: 0 }, { x: BIG, y: BIG }, { x: 0, y: BIG }];
+      internalCons.forEach(con => {
+        const a = con.coeffs[0] || 0;
+        const b = con.coeffs[1] || 0;
+        const rhs = con.rhs;
+        if (con.type === '<=') {
+          testPoly = clipPolygonHalfPlane(testPoly, a, b, rhs);
+        } else if (con.type === '>=') {
+          testPoly = clipPolygonHalfPlane(testPoly, -a, -b, -rhs);
+        } else {
+          // 等式用極薄帶狀近似以擷取可行頂點
+          const tol = Math.max(1e-4, Math.abs(rhs) * 1e-4);
+          testPoly = clipPolygonHalfPlane(testPoly, a, b, rhs + tol);
+          testPoly = clipPolygonHalfPlane(testPoly, -a, -b, -rhs + tol);
+        }
+      });
+
+      const candX = [1];
+      const candY = [1];
+      if (solution && solution.feasible) {
+        candX.push((solution.vars[0] || 0) * 1.35);
+        candY.push((solution.vars[1] || 0) * 1.35);
+      }
+      testPoly.forEach(p => {
+        if (p.x < BIG * 0.5) candX.push(p.x * 1.2);
+        if (p.y < BIG * 0.5) candY.push(p.y * 1.2);
+      });
+      internalCons.forEach(con => {
+        const a = con.coeffs[0] || 0, b = con.coeffs[1] || 0, r = con.rhs;
+        if (a > 1e-8 && r > 0) candX.push((r / a) * 1.15);
+        if (b > 1e-8 && r > 0) candY.push((r / b) * 1.15);
+      });
+
+      // 濾掉異常極端截距以免主區域被壓扁
+      const optX = solution && solution.feasible ? (solution.vars[0] || 0) : 0;
+      const optY = solution && solution.feasible ? (solution.vars[1] || 0) : 0;
+      const reasonableX = candX.filter(v => v > 0 && v < Math.max(50, optX * 8, 1e5));
+      const reasonableY = candY.filter(v => v > 0 && v < Math.max(50, optY * 8, 1e5));
+
+      const maxX = niceAxisMax(Math.max(...(reasonableX.length ? reasonableX : [10])));
+      const maxY = niceAxisMax(Math.max(...(reasonableY.length ? reasonableY : [10])));
+
+      // 2. 在顯示視窗 [0, maxX] x [0, maxY] 內裁剪可行多邊形
+      let viewPoly = [{ x: 0, y: 0 }, { x: maxX, y: 0 }, { x: maxX, y: maxY }, { x: 0, y: maxY }];
+      const hasEquality = internalCons.some(c => c.type === '=');
+      internalCons.forEach(con => {
+        const a = con.coeffs[0] || 0, b = con.coeffs[1] || 0, rhs = con.rhs;
+        if (con.type === '<=') {
+          viewPoly = clipPolygonHalfPlane(viewPoly, a, b, rhs);
+        } else if (con.type === '>=') {
+          viewPoly = clipPolygonHalfPlane(viewPoly, -a, -b, -rhs);
+        } else {
+          const tol = Math.max(maxX, maxY) * 0.004;
+          viewPoly = clipPolygonHalfPlane(viewPoly, a, b, rhs + tol);
+          viewPoly = clipPolygonHalfPlane(viewPoly, -a, -b, -rhs + tol);
+        }
+      });
+
+      // 3. SVG 座標轉換設定
+      const W = 460, H = 290;
+      const padL = 48, padR = 22, padT = 20, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const sx = x => padL + (x / maxX) * plotW;
+      const sy = y => padT + plotH - (y / maxY) * plotH;
+
+      let svgParts = [];
+
+      // 背景格線與座標軸刻度 (5 等分)
+      for (let i = 0; i <= 5; i++) {
+        const gx = (maxX / 5) * i;
+        const gy = (maxY / 5) * i;
+        const px = sx(gx);
+        const py = sy(gy);
+        svgParts.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="#f1f5f9" stroke-width="1"/>`);
+        svgParts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`);
+        svgParts.push(`<text x="${px.toFixed(1)}" y="${padT + plotH + 15}" text-anchor="middle" font-size="10" fill="#64748b">${formatDisplayNumber(gx)}</text>`);
+        svgParts.push(`<text x="${padL - 7}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${formatDisplayNumber(gy)}</text>`);
+      }
+
+      // 可行解多邊形著色
+      if (viewPoly.length >= 3) {
+        const ptsAttr = viewPoly.map(p => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+        svgParts.push(`<polygon points="${ptsAttr}" fill="rgba(37, 99, 235, 0.16)" stroke="${hasEquality ? '#2563eb' : '#3b82f6'}" stroke-width="${hasEquality ? '2.5' : '1.5'}"/>`);
+      }
+
+      // 繪製每條限制式邊界線
+      const lineColors = ['#ef4444', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
+      const legendItems = [
+        `<span class="legend-item"><span class="legend-swatch" style="background:rgba(37,99,235,0.28);border:1px solid #2563eb;"></span>可行解範圍</span>`
+      ];
+
+      internalCons.forEach((con, idx) => {
+        const a = con.coeffs[0] || 0, b = con.coeffs[1] || 0, rhs = con.rhs;
+        const seg = clipLineToBox(a, b, rhs, maxX, maxY);
+        const color = lineColors[idx % lineColors.length];
+        if (seg) {
+          const dash = con.type === '=' ? '' : 'stroke-dasharray="5,3"';
+          svgParts.push(`<line x1="${sx(seg[0].x).toFixed(1)}" y1="${sy(seg[0].y).toFixed(1)}" x2="${sx(seg[1].x).toFixed(1)}" y2="${sy(seg[1].y).toFixed(1)}" stroke="${color}" stroke-width="1.6" ${dash}/>`);
+        }
+        legendItems.push(`<span class="legend-item"><span class="legend-swatch" style="background:${color};"></span>${escapeHtml(con.label)}</span>`);
+      });
+
+      // 若為整數模式且網格數量合理，畫出所有合法整數格點
+      let latticeNote = '';
+      if (integerOnly) {
+        const intMaxX = Math.floor(maxX);
+        const intMaxY = Math.floor(maxY);
+        if ((intMaxX + 1) * (intMaxY + 1) <= 900) {
+          for (let ix = 0; ix <= intMaxX; ix++) {
+            for (let iy = 0; iy <= intMaxY; iy++) {
+              const ok = internalCons.every(con => {
+                const lhs = (con.coeffs[0] || 0) * ix + (con.coeffs[1] || 0) * iy;
+                if (con.type === '<=') return lhs <= con.rhs + 1e-6;
+                if (con.type === '>=') return lhs >= con.rhs - 1e-6;
+                return Math.abs(lhs - con.rhs) <= 1e-6;
+              });
+              if (ok) {
+                svgParts.push(`<circle cx="${sx(ix).toFixed(1)}" cy="${sy(iy).toFixed(1)}" r="2.2" fill="#1d4ed8" opacity="0.65"/>`);
+              }
+            }
+          }
+          legendItems.push(`<span class="legend-item"><span class="legend-swatch" style="background:#1d4ed8;border-radius:50%;"></span>合法整數點</span>`);
+        } else {
+          latticeNote = '（數值範圍較大，已自動隱藏整數格點以維持畫面清晰）';
+        }
+      }
+
+      // 座標軸主線與軸標題
+      svgParts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.5"/>`);
+      svgParts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.5"/>`);
+      svgParts.push(`<text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">X₁：${escapeHtml(options[0].name)} (${escapeHtml(options[0].unit || '個')})</text>`);
+      svgParts.push(`<text x="14" y="${padT + plotH / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" transform="rotate(-90 14 ${padT + plotH / 2})">X₂：${escapeHtml(options[1].name)} (${escapeHtml(options[1].unit || '個')})</text>`);
+
+      // 畫出通過最佳點的目標等值線與最佳點標記
+      if (solution && solution.feasible) {
+        const c1 = options[0].reward || 0;
+        const c2 = options[1].reward || 0;
+        const zStar = c1 * optX + c2 * optY;
+        const objSeg = clipLineToBox(c1, c2, zStar, maxX, maxY);
+        if (objSeg) {
+          svgParts.push(`<line x1="${sx(objSeg[0].x).toFixed(1)}" y1="${sy(objSeg[0].y).toFixed(1)}" x2="${sx(objSeg[1].x).toFixed(1)}" y2="${sy(objSeg[1].y).toFixed(1)}" stroke="#059669" stroke-width="2" stroke-dasharray="3,3"/>`);
+          legendItems.push(`<span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>最佳目標線</span>`);
+        }
+
+        const ox = sx(optX);
+        const oy = sy(optY);
+        const labelX = ox > padL + plotW * 0.65 ? ox - 10 : ox + 10;
+        const anchor = ox > padL + plotW * 0.65 ? 'end' : 'start';
+        const labelY = oy < padT + 26 ? oy + 18 : oy - 10;
+        const optTxt = `★ (${formatDisplayNumber(optX)}, ${formatDisplayNumber(optY)})`;
+
+        svgParts.push(`<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="7.5" fill="rgba(5, 150, 105, 0.22)"/>`);
+        svgParts.push(`<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="1.8"/>`);
+        svgParts.push(`<text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="800" fill="#065f46">${optTxt}</text>`);
+      }
+
+      document.getElementById('vizSvgContainer').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">
+          ${svgParts.join('')}
+        </svg>
+      `;
+      document.getElementById('vizLegend').innerHTML = legendItems.join('');
+      document.getElementById('vizCaption').innerText =
+        `藍色區域代表「同時符合所有條件」的合法組合，綠色虛線為最佳目標線，★ 圓點即為系統找到的最佳方案位置。${latticeNote}`;
+    }
+
+    /**
+     * ==========================================================================
+     * 9. 底部學術檢視區（標準數學式 + LHS/RHS/Slack/Shadow Price）
+     * ==========================================================================
+     */
+    function formatLinearExpr(coeffs) {
+      const parts = [];
+      coeffs.forEach((val, idx) => {
+        if (Math.abs(val) < 1e-9) return;
+        const absVal = cleanNumber(parseFloat(Math.abs(val).toFixed(4)));
+        const term = `${absVal === 1 ? '' : absVal}X<sub>${idx + 1}</sub>`;
+        if (parts.length === 0) {
+          parts.push(val < 0 ? `-${term}` : term);
+        } else {
+          parts.push(val < 0 ? `- ${term}` : `+ ${term}`);
+        }
+      });
+      return parts.length > 0 ? parts.join(' ') : '0';
+    }
+
+    function renderAcademicDrawer(solution, internalCons, integerOnly) {
+      const mathOutput = document.getElementById('academicMathOutput');
+      const tableBody = document.getElementById('academicTableBody');
+
+      const optLabel = currentOptType === 'max' ? 'Maximize' : 'Minimize';
+      const objExpr = formatLinearExpr(options.map(opt => opt.reward));
+
+      const conLines = internalCons.map(con => {
+        const expr = formatLinearExpr(con.coeffs);
+        const sym = con.type === '<=' ? '≤' : (con.type === '>=' ? '≥' : '=');
+        return `<div style="padding-left:16px;">${expr} ${sym} ${con.rhs} <span style="color:#64748b;">// ${escapeHtml(con.label)}</span></div>`;
+      }).join('');
+
+      const varNames = options.map((_, idx) => `X<sub>${idx + 1}</sub>`).join(', ');
+      const varLegend = options.map((opt, idx) => `X<sub>${idx + 1}</sub>=${escapeHtml(opt.name)}`).join(', ');
+
+      mathOutput.innerHTML = `
+        <div style="color:#34d399;font-weight:700;">${optLabel} Z = ${objExpr}</div>
+        <div style="color:#94a3b8;">Subject to:</div>
+        ${conLines}
+        <div style="padding-left:16px;color:#93c5fd;">${varNames} ≥ 0${integerOnly ? ', Integer' : ''}</div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;color:#94a3b8;font-size:0.72rem;">變數對照：${varLegend}</div>
+      `;
+
+      if (!solution || !solution.feasible) {
+        const statusText = solution && solution.status === 'unbounded'
+          ? '目前模型為無界解 (Unbounded)'
+          : '目前模型無可行解 (Infeasible)';
+        tableBody.innerHTML = `<tr><td colspan="7" class="text-center" style="color:#dc2626;font-weight:700;">${statusText}</td></tr>`;
+        return;
+      }
+
+      const rowsHtml = internalCons.map((con, cIdx) => {
+        let lhs = 0;
+        con.coeffs.forEach((val, idx) => {
+          lhs += val * (solution.vars[idx] || 0);
+        });
+        lhs = cleanNumber(lhs);
+        const slack = cleanNumber(Math.abs(con.rhs - lhs));
+        const isBinding = slack < 1e-3;
+        const sym = con.type === '<=' ? '≤' : (con.type === '>=' ? '≥' : '=');
+
+        let shadowDisplay = '<span style="color:#94a3b8;font-size:0.72rem;">僅 LP 模式</span>';
+        if (!integerOnly) {
+          if (solution.shadowPrices && solution.shadowPrices[cIdx] !== null) {
+            shadowDisplay = formatExactNumber(cleanNumber(parseFloat(solution.shadowPrices[cIdx].toFixed(3))));
+          } else {
+            shadowDisplay = '<span style="color:#94a3b8;">—</span>';
+          }
+        }
+
+        const badge = isBinding
+          ? `<span class="status-binding">Binding (瓶頸)</span>`
+          : `<span class="status-nonbinding">Nonbinding</span>`;
+
+        return `
+          <tr>
+            <td style="font-weight:700;color:#0f172a;">${escapeHtml(con.label)}</td>
+            <td class="text-right mono">${formatExactNumber(lhs)}</td>
+            <td class="text-center mono">${sym}</td>
+            <td class="text-right mono">${formatExactNumber(con.rhs)}</td>
+            <td class="text-right mono">${formatExactNumber(slack)}</td>
+            <td class="text-right mono">${shadowDisplay}</td>
+            <td class="text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tableBody.innerHTML = rowsHtml;
+    }
+
+    /**
+     * ==========================================================================
+     * 10. 數值精度清理、k/M/B 縮寫格式化與 HTML 跳脫輔助函式
+     * ==========================================================================
+     */
+    function cleanNumber(num) {
+      if (!Number.isFinite(num) || Math.abs(num) < 1e-9) return 0; // 消除 -0 與極小雜訊
+      if (Math.abs(num - Math.round(num)) < 1e-6) return Math.round(num); // 消除 120.00000000000001
+      return num;
+    }
+
+    function formatExactNumber(num) {
+      const safe = cleanNumber(num);
+      return Number.isInteger(safe) ? safe.toLocaleString() : parseFloat(safe.toFixed(2)).toLocaleString();
+    }
+
+    function formatDisplayNumber(num) {
+      const safe = cleanNumber(num);
+      if (useCompactNumbers) {
+        const abs = Math.abs(safe);
+        if (abs >= 1e9) return parseFloat((safe / 1e9).toFixed(2)) + 'B';
+        if (abs >= 1e6) return parseFloat((safe / 1e6).toFixed(2)) + 'M';
+        if (abs >= 1e3) return parseFloat((safe / 1e3).toFixed(2)) + 'k';
+      }
+      return formatExactNumber(safe);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
